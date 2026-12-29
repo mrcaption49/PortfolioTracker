@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FD Tracker</title>
+<meta name="claude:search" content="A portfolio tracker for fixed deposits and savings accounts. You add deposits and balances from different banks and see total investment, maturity value, interest and days left. Separate tabs show bank-coloured cards.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eaf4fb;--card:#fff;--ink:#0b2540;--mute:#526b82;--line:#cfe3f1;--acc:#0369a1;--on:#fff;--warn:#a85a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#061725;--card:#0e2740;--ink:#e6f3fc;--mute:#94b4cc;--line:#1e4263;--acc:#38bdf8;--on:#04233a;--warn:#f0a84e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#061725;--card:#0e2740;--ink:#e6f3fc;--mute:#94b4cc;--line:#1e4263;--acc:#38bdf8;--on:#04233a;--warn:#f0a84e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Anek Latin",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:.88rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:0}
+button{cursor:pointer;transition:transform .12s,filter .2s}button:hover{filter:brightness(1.06)}button:active{transform:scale(.96)}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.nav>div{margin-right:auto}
+h1::before,.coin{content:'₹';display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff3b0,#f5c542 45%,#c78a05);color:#6b4a00;font-weight:700}
+h1::before{margin-right:8px}
+.layout{display:grid;gap:16px;align-items:start}
+@media(min-width:860px){.layout{grid-template-columns:320px minmax(0,1fr)}}
+.hero,.panel,article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hero{background:linear-gradient(160deg,#0284c7,#075985 55%,#0c2d55);color:#fff;border:0;position:relative;overflow:hidden;padding-bottom:64px}
+.hero::before{content:'';position:absolute;left:0;right:0;bottom:0;height:52px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='52'%3E%3Cpath d='M0 22Q40 0 80 22T160 22V52H0Z' fill='%237dd3fc' fill-opacity='.35'/%3E%3Cpath d='M0 36Q40 52 80 36T160 36V52H0Z' fill='%23bae6fd' fill-opacity='.45'/%3E%3C/svg%3E") repeat-x;animation:wave 6s linear infinite}
+@keyframes wave{to{background-position-x:160px}}
+.hero .mute{color:#d3ecfb}
+.hero::after{content:'';position:absolute;inset:0 auto 0 -40%;width:30%;background:linear-gradient(100deg,transparent,#ffffff22,transparent);animation:shine 6s infinite;pointer-events:none}
+.total{font-size:2.6rem;font-weight:700;margin:4px 0 0;line-height:1.1}
+.sum{display:grid;gap:8px;margin-top:14px}
+.sum div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff26;padding-top:8px}
+.panel{margin-top:16px}
+#key{display:grid;gap:12px;margin-top:12px}
+#key:empty::after{content:'Add an FD to see the split.';color:var(--mute)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;margin-bottom:4px}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.track span{display:block;height:100%;transform-origin:left;animation:grow .8s both}
+#sort{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#sort button{border-radius:20px;padding:5px 13px;font-size:.9rem}
+#sort [aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+article{transition:transform .2s,box-shadow .2s,opacity .25s}
+article:hover{box-shadow:0 14px 30px #0002;border-color:var(--c)}
+article.gone{opacity:0;transform:scale(.92)}article.in{animation:in .45s both}
+.top,.who{display:flex;gap:10px;align-items:center;min-width:0}.top{justify-content:space-between}
+.badge{width:46px;height:46px;flex:none;border-radius:13px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+img.badge{background:#fff;object-fit:contain;padding:4px}
+.ring{width:60px;height:60px;flex:none}.ring circle{fill:none;stroke-width:7;stroke:var(--line)}
+.ring .v{stroke:var(--c);stroke-linecap:round;stroke-dasharray:100;transform:rotate(-90deg);transform-origin:center}
+.in .v{animation:fill 1s .2s both}
+.ring text{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle}
+.big{font-size:1.8rem;font-weight:700;margin-top:14px}
+.tag{display:inline-block;background:var(--bg);border-radius:20px;padding:2px 11px;font-size:.85rem;margin-top:8px}
+.soon .tag{color:var(--warn);font-weight:700;animation:pulse 1.4s infinite}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;border-block:1px dashed var(--line);padding:12px 0}
+dt{color:var(--mute);font-size:.78rem}dd{margin:0;font-weight:500}
+.acts{display:flex;gap:8px;justify-content:flex-end}.acts button{padding:4px 14px;font-size:.9rem}
+form{position:fixed;z-index:25;top:0;bottom:0;right:0;width:min(400px,100%);overflow:auto;background:var(--card);box-shadow:-20px 0 60px #0006;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr;align-content:start;animation:drawer .3s both}
+label{display:grid;gap:3px;font-size:.85rem;color:var(--mute);grid-column:1/-1}
+label.third{grid-column:auto}
+form button{grid-column:1/-1}
+.coin{position:fixed;top:-40px;z-index:30;pointer-events:none;animation:drop 1.6s ease-in both}
+.pop{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:30;width:max-content;max-width:90%;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:12px 20px;font-weight:700;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+@keyframes drawer{from{transform:translateX(100%)}}
+@keyframes fill{from{stroke-dashoffset:100}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes shine{55%,100%{left:130%}}
+@keyframes drop{to{transform:translateY(110vh) rotateY(900deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero::after{display:none}}
+#map{display:flex;height:190px}.grp{display:flex;gap:3px;min-width:0;min-height:0}
+.blk{min-width:0;min-height:0;overflow:hidden;border-radius:8px;padding:5px 7px;color:#fff;font-size:.8rem;font-weight:700;text-shadow:0 1px 2px #0009;animation:blk .7s backwards}
+@keyframes blk{from{opacity:0;transform:scale(.5)}}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+#cards{gap:20px}
+article{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:0 18px 18px}
+article.in{animation:deal .7s cubic-bezier(.2,.9,.3,1.25) backwards}
+@keyframes deal{from{opacity:0;transform:perspective(900px) translateY(60px) rotateX(-35deg) scale(.9)}}
+.top{margin:0 -18px;padding:18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c),#000 55%))}
+.top::after{content:'';position:absolute;top:-50%;bottom:-50%;left:-60%;width:35%;rotate:18deg;background:linear-gradient(90deg,transparent,#ffffff55,transparent);animation:sweep 4.5s ease-in-out infinite;pointer-events:none}
+article:hover .top::after{animation-duration:1.4s}
+@keyframes sweep{60%,100%{left:140%}}
+.top .mute{color:#ffffffcc}
+.top .badge{background:#fff;color:#14262e;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -4px}}
+.top .ring circle{stroke:#ffffff44}.top .ring .v{stroke:#fff}.top .ring text{fill:#fff}
+.big{animation:rise .6s .25s backwards}
+dl>div,.tag{transition:translate .25s}article:hover dl>div{translate:0 -3px}article:hover .tag{translate:4px 0}
+.in dl>div{animation:rise .5s backwards}.in dl>div:nth-child(2){animation-delay:.1s}.in dl>div:nth-child(3){animation-delay:.2s}.in dl>div:nth-child(4){animation-delay:.3s}.in dl>div:nth-child(5){animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.top::after{display:none}}
+.hero{margin-bottom:16px;padding:22px 22px 64px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#ffffff26;border-radius:20px;padding:3px 12px;font-size:.85rem}
+.hero .total{font-size:clamp(2.4rem,9vw,4rem)}
+.gain{height:10px;border-radius:5px;background:#f5c542;overflow:hidden;margin:14px 0 6px;max-width:560px}
+.gain span{display:block;height:100%;width:100%;background:#fff;transition:width .8s}
+.hero .sum{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.hero .sum div{display:block;background:#ffffff1c;border:1px solid #ffffff30;border-radius:14px;padding:12px 14px}
+.sum span,.sum b{display:block}.sum b{font-size:1.4rem}
+.panel{margin-top:0}
+:root{--bg:#eef7ee;--card:#fffefa;--ink:#153a24;--mute:#557061;--line:#d5e8d3;--acc:#15803d;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08170e;--card:#11261a;--ink:#e6f6ea;--mute:#98b9a3;--line:#24462f;--acc:#4ade80;--on:#052e16}}
+:root[data-theme="dark"]{--bg:#08170e;--card:#11261a;--ink:#e6f6ea;--mute:#98b9a3;--line:#24462f;--acc:#4ade80;--on:#052e16}
+body{background-image:radial-gradient(#15803d1f 2px,transparent 2px);background-size:26px 26px}
+button{border-radius:30px}
+.hero{background:linear-gradient(150deg,#15803d,#14532d 60%,#0b3320);padding-bottom:22px}
+.hero .mute{color:#d3f2dc}
+.hero::before{content:'💰';left:auto;right:20px;top:56px;bottom:auto;width:auto;height:auto;background:none;font-size:clamp(44px,11vw,84px);line-height:1;animation:piggy 2.6s ease-in-out infinite}
+@keyframes piggy{50%{transform:translateY(-8px) rotate(-6deg)}}
+article .tag::before{content:'🌱 '}
+article.done .tag::before{content:'🌳 '}
+@media(prefers-reduced-motion:reduce){.hero::before{animation:none}}
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){color-scheme:light;--bg:#f4fbf5;--card:#fff;--ink:#153a24;--mute:#557061;--line:#d5e8d3;--acc:#15803d;--on:#fff;--warn:#a85a00}
+.hero{background:linear-gradient(150deg,#ffffff,#dcfce7);color:var(--ink);border:1px solid var(--line)}
+.hero .mute{color:var(--mute)}
+.pill{background:#15803d1a}
+.gain span{background:#15803d}
+.hero .sum div{background:#fff;border-color:var(--line)}
+.hero::after{background:linear-gradient(100deg,transparent,#86efac55,transparent);animation-duration:14s}
+.top::after{animation-duration:10s}
+article:hover .top::after{animation-duration:5s}
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;width:420px;height:420px;border-radius:50%;background:#4ade80;opacity:.22;left:-140px;top:-80px;animation:float 24s ease-in-out infinite alternate}
+.orbs i:nth-child(2){width:520px;height:520px;left:auto;right:-200px;top:30%;background:#facc15;animation-duration:30s}
+.orbs i:nth-child(3){width:360px;height:360px;left:20%;top:auto;bottom:-150px;background:#38bdf8;animation-duration:27s}
+@keyframes float{to{transform:translate(70px,-60px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.orbs i{animation:none}}
+article{transition:transform .8s cubic-bezier(.2,.7,.2,1),box-shadow .8s,border-color .8s,opacity .25s}
+dl>div,.tag{transition:translate .9s ease}
+article:hover .top::after{animation-duration:8s}
+@media(prefers-reduced-motion:reduce){article,dl>div,.tag{transition:none}}
+.port{margin-bottom:16px}.pbig{display:block;font-size:2rem}
+.shead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+#savs{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.scard{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:14px;animation:in .5s backwards}
+.scard .big{margin:10px 0 0}
+.sec{font-size:1.4rem;margin:30px 0 12px;padding-bottom:6px;border-bottom:3px solid var(--acc)}
+.stiles{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stiles div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.stiles span,.stiles b{display:block}.stiles b{font-size:1.4rem}
+.scard{background:var(--card)}
+.tabs{display:flex;gap:6px;margin:0 0 16px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:40px}
+.tabs button{flex:1;border:0}
+.tabs [aria-selected="true"]{background:var(--acc);color:var(--on);font-weight:700}
+#tfd,#tsav{animation:in .35s backwards}
+#savs{display:grid;gap:20px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+#savs .tag::before{content:'💰 '}
+.bigcoin{width:clamp(64px,12vw,110px);aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6c2,#f5c542 48%,#b87d05);box-shadow:inset 0 0 0 5px #ffe58f,inset 0 0 0 8px #c99410,0 8px 20px #8a5a0055;color:#7a5200;font-size:clamp(34px,7vw,62px);font-weight:700;line-height:1;text-shadow:0 2px 0 #fff3b0;animation:coinfloat 4s ease-in-out infinite}
+@keyframes coinfloat{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.bigcoin{animation:none}}
+#pt{font-size:clamp(2.6rem,9vw,4.2rem);line-height:1.15}
+.hero .total{font-size:clamp(1.8rem,5vw,2.4rem)}
+#stot{font-size:clamp(1.8rem,5vw,2.4rem)}
+#tabs{position:relative;gap:0;border-radius:22px;padding:6px}
+#tabs::before{content:'';position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:17px;background:linear-gradient(135deg,#16a34a,#14532d);box-shadow:0 8px 18px #14532d55;transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+#tabs.sv::before{transform:translateX(100%)}
+#tabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;background:none;border-radius:17px;padding:10px 8px;min-width:0;color:var(--ink);transition:color .35s,transform .12s}
+#tabs [aria-selected="true"]{background:none;color:#fff}
+#tabs i{font-style:normal;font-size:1.7rem;transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+#tabs [aria-selected="true"] i{transform:scale(1.2) rotate(-8deg)}
+#tabs span{display:grid;text-align:left;line-height:1.25}
+#tabs small{opacity:.8;font-size:.85rem}
+#tfd{animation:fromL .5s backwards}
+#tsav{animation:fromR .5s backwards}
+@keyframes fromL{from{opacity:0;transform:translateX(-50px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(50px)}}
+body{overflow-x:hidden}
+.hero::before{content:'₹500';top:62px;width:clamp(100px,22vw,190px);aspect-ratio:2.2;display:grid;place-items:center;font-size:clamp(1.4rem,4.5vw,2.5rem);font-weight:700;color:#3f4638;border-radius:8px;background:radial-gradient(circle at 18% 50%,#ffffff99 0 14%,transparent 15%),repeating-linear-gradient(115deg,#ffffff22 0 3px,transparent 3px 9px),linear-gradient(120deg,#c9c8b4,#a9ad97);box-shadow:inset 0 0 0 4px #ffffff88,inset 0 0 0 6px #7d836c,-8px 8px 0 -1px #b9bba6,0 14px 22px #0003}
+@media(max-width:859px){.layout{grid-template-columns:minmax(0,1fr)}.layout>*{min-width:0}}
+@media(max-width:600px){
+main{padding:12px}
+.nav{gap:8px}
+.nav>div:first-child{flex:1 1 calc(100% - 80px);min-width:0}
+h1{font-size:1.1rem}
+.bigcoin{order:1;width:60px;font-size:32px}
+#pdf,#add{order:2;flex:1}
+#pt{font-size:clamp(2rem,11vw,2.8rem)}
+.panel,.hero{padding:16px}
+.hero .total{font-size:1.8rem}
+.hero::before{top:54px;right:14px;width:92px;font-size:1.25rem}
+.hero .sum,.stiles{grid-template-columns:1fr}
+#tabs i{display:none}
+#tabs button{padding:8px 4px;font-size:.9rem}
+#tabs span{text-align:center}
+#sort{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+#sort button{flex:none}
+.shead button{width:100%}
+}
+</style></head><body><div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div><main>
+<div class="nav"><div><h1>Portfolio Tracker - mrcaption49</h1><span class="mute" id="st" role="status">Loading…</span></div>
+<button id="pdf" hidden>Download PDF</button><button class="pri" id="add">+ Add FD</button><span class="bigcoin" aria-hidden="true">₹</span></div>
+<section class="panel port"><div><span class="mute">Total investment (FDs + savings)</span><b class="pbig" id="pt">₹0</b><span class="mute" id="psplit"></span></div></section>
+<div class="tabs" id="tabs" role="tablist"><button role="tab" id="b-fd" aria-selected="true"><i aria-hidden="true">🏦</i><span><b>Fixed deposits</b><small id="tabfd">₹0</small></span></button><button role="tab" id="b-sav" aria-selected="false"><i aria-hidden="true">💳</i><span><b>Savings accounts</b><small id="tabsv">₹0</small></span></button></div>
+<div id="tfd">
+<section class="hero">
+<div class="htop"><span class="mute">Total in FDs</span><span class="pill" id="cnt">0 deposits</span></div>
+<p class="total" id="tp">₹0</p>
+<div class="gain" aria-hidden="true"><span id="gb"></span></div>
+<div class="mute">Green is your principal, gold is the interest to come</div>
+<div class="sum"><div><span class="mute">Maturity value</span><b id="tm">₹0</b></div><div><span class="mute">Interest to earn</span><b id="ti">₹0</b></div><div><span class="mute">Next maturity</span><b id="nx">None</b></div></div></section>
+<div class="layout"><aside>
+<section class="panel"><h2>Money by bank</h2><div id="key"></div></section>
+</aside><section><div id="sort" role="group" aria-label="Sort deposits"></div><div id="cards"></div>
+<p class="mute">Maturity values are estimates before TDS and tax. Check your bank’s FD receipt for the exact figure.</p></section></div>
+</div>
+<form id="f" hidden>
+<h2 style="grid-column:1/-1">Fixed deposit details</h2><label>Bank<input name="bank" required maxlength="40" list="banks" placeholder="SBI, HDFC…"><datalist id="banks"><option>SBI</option><option>HDFC</option><option>ICICI</option><option>Axis</option><option>Kotak</option><option>Bank of Baroda</option><option>Punjab National Bank</option><option>Canara</option><option>IDFC First</option><option>IndusInd</option></datalist></label>
+<label>Nickname (optional)<input name="nick" maxlength="40" placeholder="Emergency fund"></label>
+<label>Principal (₹)<input name="p" type="number" min="1" step="any" required></label>
+<label>Interest rate (% a year)<input name="r" type="number" min="0" max="25" step="0.01" required></label>
+<label>Start date<input name="start" type="date" required></label>
+<label class="third">Years<input name="y" type="number" min="0" max="30" value="1"></label>
+<label class="third">Months<input name="m" type="number" min="0" max="120" value="0"></label>
+<label class="third">Days<input name="d" type="number" min="0" max="3650" value="0"></label>
+<label>Interest<select name="n"><option value="4">Compounded quarterly</option><option value="12">Compounded monthly</option><option value="2">Compounded half-yearly</option><option value="1">Compounded yearly</option><option value="0">Paid out / simple</option></select></label>
+<label>Bank logo (optional)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button class="pri">Save FD</button><button type="button" id="cancel">Cancel</button>
+</form>
+<form id="sf" hidden><h2 style="grid-column:1/-1">Savings account</h2>
+<label>Bank<input name="bank" required maxlength="40" list="banks"></label>
+<label>Nickname (optional)<input name="nick" maxlength="40" placeholder="Salary account"></label>
+<label>Current balance (₹)<input name="bal" type="number" min="0" step="any" required></label>
+<label>Interest rate (% a year)<input name="r" type="number" min="0" max="15" step="0.01" value="3"></label>
+<button class="pri">Save account</button><button type="button" id="scancel">Cancel</button></form>
+<div id="tsav" hidden>
+<section class="panel"><div class="shead"><div><span class="mute">Total savings balance</span><b class="pbig" id="stot">₹0</b></div><button class="pri" id="sadd">+ Add account</button></div>
+<div class="stiles"><div><span class="mute">Accounts</span><b id="scnt">0</b></div><div><span class="mute">Yearly interest (approx.)</span><b id="sint">₹0</b></div><div><span class="mute">Average rate</span><b id="srate">0%</b></div></div></section>
+<div id="savs"></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.0.0/dist/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),f=$('f');
+const inr=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const day=s=>{const[y,m,d]=s.split('-');return Date.UTC(y,m-1,d)};
+const show=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#0e9c92','#e08a1e','#6a6fd6','#d2557a','#4a9d4a','#2f86c9'];
+const BRAND={sbi:'#1597d4',hdfc:'#173f8a',icici:'#e8701a',axis:'#a3195b',kotak:'#e0262e','bank of baroda':'#f2541b','punjab national bank':'#8a1538',canara:'#c99400','idfc first':'#6d28d9',indusind:'#8b5a2b'};
+const initials=b=>{const w=b.trim().split(/\s+/);return w.length>1?w.filter(x=>!/^(of|and|bank)$/i.test(x)||w.length>2).map(x=>x[0]).join('').slice(0,4).toUpperCase():w[0].slice(0,5).toUpperCase()};
+const logoOf=b=>list.find(x=>x.bank.trim().toLowerCase()===b.trim().toLowerCase()&&String(x.logo).startsWith('data:image/'))?.logo;
+const badge=b=>{const l=logoOf(b);return l?`<img class="badge" src="${esc(l)}" alt="">`:`<span class="badge" aria-hidden="true">${esc(initials(b))}</span>`};
+const SORTS=[['end','Maturity date',1],['int','Interest payout',-1],['p','Amount invested',-1],['mat','Maturity amount',-1],['r','Interest rate',-1],['bank','Bank',1]];
+let key='end',dir=1;
+function chips(){$('sort').innerHTML=SORTS.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===key}">${n}${k===key?(dir>0?' ↑':' ↓'):''}</button>`).join('')}
+const colour=b=>BRAND[b.trim().toLowerCase()]||COL[[...b.trim().toLowerCase()].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%COL.length];
+const seen=new Set(),shown={};
+function count(id,to){
+ const el=$(id),from=shown[id]||0;shown[id]=to;
+ if(from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=inr(to);return}
+ const t0=performance.now();
+ const step=t=>{if(shown[id]!==to)return;const k=Math.min(1,Math.max(0,(t-t0)/1500));el.textContent=inr(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function mix(all){
+ const g={};for(const x of all){const k=x.bank.trim().toLowerCase();(g[k]||={name:x.bank.trim(),v:0}).v+=+x.p}
+ const rows=Object.values(g).sort((a,b)=>b.v-a.v),tot=rows.reduce((t,r)=>t+r.v,0);
+ const tree=(a,down)=>{const s=a.reduce((t,r)=>t+r.v,0);
+  if(a.length===1){const pc=Math.round(s/tot*100);return `<div class="blk" style="flex:${s} 1 0;background:${colour(a[0].name)}">${pc>=15?esc(a[0].name)+'<br>'+pc+'%':''}</div>`}
+  let i=1,acc=a[0].v;while(i<a.length-1&&acc+a[i].v<=s/2)acc+=a[i++].v;
+  return `<div class="grp" style="flex:${s} 1 0;flex-direction:${down?'column':'row'}">${tree(a.slice(0,i),!down)}${tree(a.slice(i),!down)}</div>`};
+ $('key').innerHTML=rows.length?`<div id="map" aria-hidden="true">${tree(rows,false)}</div>`+rows.map(r=>`<div class="row"><span><i class="dot" style="background:${colour(r.name)}"></i>${esc(r.name)}</span><b>${inr(r.v)} (${Math.round(r.v/tot*100)}%)</b></div>`).join(''):'';
+}
+let view=[],saver=null,list=[],editing=null,col=null,ready=false,armed=null;
+
+function calc(x){
+ const s=new Date(day(x.start)),mo=s.getUTCMonth()+12*x.y+ +x.m,yr=s.getUTCFullYear();
+ const last=new Date(Date.UTC(yr,mo+1,0)).getUTCDate();
+ const end=Date.UTC(yr,mo,Math.min(s.getUTCDate(),last))+x.d*864e5;
+ const days=Math.round((end-s)/864e5),t=days/365,r=x.r/100,n=+x.n;
+ const mat=n?x.p*Math.pow(1+r/n,n*t):x.p*(1+r*t);
+ const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ return{...x,end,days,mat,left:Math.round((end-today)/864e5),done:Math.min(days,Math.max(0,Math.round((today-s)/864e5)))};
+}
+function render(){
+ const sv=list.filter(x=>x.type==='sav');const all=list.filter(x=>x.type!=='sav').map(calc).map(x=>({...x,int:x.mat-x.p}));chips();
+ all.sort((a,b)=>dir*(key==='bank'?a.bank.localeCompare(b.bank):a[key]-b[key]));view=all;$('pdf').disabled=!(all.length||sv.length);savings(sv,all.reduce((a,x)=>a+ +x.p,0));
+ const sum=k=>all.reduce((s,x)=>s+ +x[k],0);
+ count('tp',sum('p'));count('tm',sum('mat'));count('ti',sum('mat')-sum('p'));mix(all);
+ $('gb').style.width=(sum('mat')?sum('p')/sum('mat')*100:100)+'%';
+ $('cnt').textContent=all.length+(all.length===1?' deposit':' deposits');
+ const next=all.filter(x=>x.left>=0).sort((a,b)=>a.end-b.end)[0];
+ $('nx').textContent=next?next.bank+', '+show(next.end):'None';
+ $('cards').innerHTML=all.length?all.map((x,i)=>{const pc=!x.days?100:x.done&&x.done/x.days<.1?Math.max(.1,+(x.done/x.days*100).toFixed(1)):Math.round(x.done/x.days*100),fresh=!seen.has(x.id);seen.add(x.id);
+return `<article class="${x.left<=0?'done':x.left<=30?'soon':''}${fresh?' in':''}" data-id="${x.id}" style="--c:${colour(x.bank)};animation-delay:${i*70}ms">
+<div class="top"><div class="who">${badge(x.bank)}<div><h2>${esc(x.bank)}</h2><div class="mute">${esc(x.nick||'Fixed deposit')}</div></div></div>
+<svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${pc}% of tenure completed"><circle cx="34" cy="34" r="29"/><circle class="v" cx="34" cy="34" r="29" pathLength="100" style="stroke-dashoffset:${100-pc}"/><text x="34" y="39">${pc}%</text></svg></div>
+<div class="big">${inr(x.mat)}</div><div class="mute">at maturity on ${show(x.end)}</div>
+<span class="tag">${x.left>0?x.left+' days left':x.left===0?'Matures today':'Matured'}</span>
+<dl><div><dt>Principal</dt><dd>${inr(x.p)}</dd></div><div><dt>Interest earned</dt><dd>${inr(x.mat-x.p)}</dd></div>
+<div><dt>Interest rate</dt><dd>${+x.r}% a year</dd></div><div><dt>Duration</dt><dd>${x.days} days</dd></div>
+<div><dt>Started</dt><dd>${show(day(x.start))}</dd></div></dl>
+<div class="acts"><button data-e="${x.id}">Edit</button><button data-x="${x.id}">${armed===x.id?'Tap again to delete':'Delete'}</button></div></article>`}).join(''):ready?'<p class="mute">No deposits yet. Tap “Add FD” to add your first one.</p>':'';
+}
+function local(){try{localStorage.setItem('fds',JSON.stringify(list))}catch(e){$('st').textContent='Could not save on this device.'}}
+async function save(id,item){
+ if(col){try{item?await col.doc(id).set(item):await col.doc(id).delete();$('st').textContent='Saved to your account'}catch(e){$('st').textContent='Could not save. Try again.';return false}}
+ list=list.filter(x=>x.id!==id);if(item)list.push({...item,id});
+ if(!col)local();render();return true;
+}
+function open(x){
+ editing=x?x.id:null;f.reset();
+ if(x)for(const k of['bank','nick','p','r','start','y','m','d','n'])f.elements[k].value=x[k];
+ f.hidden=false;f.scrollIntoView({block:'nearest'});f.elements.bank.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')f.hidden=true});
+$('add').onclick=()=>{if(ready)open()};
+$('cancel').onclick=()=>f.hidden=true;
+$('sort').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k===key)dir=-dir;else{key=k;dir=SORTS.find(x=>x[0]===k)[2]}render();$('sort').querySelector(`[data-k="${k}"]`).focus()};
+f.onsubmit=async e=>{e.preventDefault();
+ const v=Object.fromEntries(new FormData(f));for(const k of['p','r','y','m','d','n'])v[k]=+v[k];
+ const file=v.logo;delete v.logo;
+ const old=list.find(i=>i.id===editing);if(old?.logo&&old.bank===v.bank)v.logo=old.logo;
+ if(file?.size)try{const img=await createImageBitmap(file),c=document.createElement('canvas'),k=96/Math.max(img.width,img.height);c.width=Math.max(1,img.width*k);c.height=Math.max(1,img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);v.logo=c.toDataURL('image/png')}catch(err){$('st').textContent='Could not read that image. Use a PNG or JPEG.';return}
+ if(!(v.y||v.m||v.d)){$('st').textContent='Enter a duration in years, months or days.';return}
+ const id=editing||'fd'+Date.now();
+ if(!await save(id,v))return;f.hidden=true;
+ pop('✅ '+v.bank+' FD saved: '+inr(v.p));
+ if(file?.size)for(const o of list.filter(i=>i.id!==id&&i.logo&&i.bank.trim().toLowerCase()===v.bank.trim().toLowerCase())){const{id:oid,...rest}=o;await save(oid,{...rest,logo:v.logo})}
+};
+$('cards').onpointermove=e=>{const a=e.target.closest('article');if(!a||e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=a.getBoundingClientRect();a.style.transform=`perspective(700px) rotateY(${((e.clientX-b.left)/b.width-.5)*9}deg) rotateX(${(.5-(e.clientY-b.top)/b.height)*9}deg) translateY(-4px)`};
+$('cards').onpointerout=e=>{const a=e.target.closest('article');if(a&&!a.contains(e.relatedTarget))a.style.transform=''};
+$('cards').onclick=e=>{const{e:ed,x}=e.target.dataset;
+ if(ed)open(list.find(i=>i.id===ed));
+ if(x){if(armed===x){armed=null;e.target.closest('article').classList.add('gone');setTimeout(async()=>{if(await save(x))pop('🗑️ FD deleted');else render()},250)}else{armed=x;render()}}
+};
+function makePdf(){
+ const doc=new jspdf.jsPDF({orientation:'landscape'}),rs=v=>'Rs. '+Math.round(v).toLocaleString('en-IN');
+ const cols=[['Bank',10],['Nickname',40],['Principal',69],['Rate',96],['Start',110],['Matures',133],['Days',156],['Completed',170],['Interest',190],['Maturity value',216],['Status',250]];
+ let y=36;
+ const line=(cells,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');cells.forEach((c,i)=>doc.text(String(c),cols[i][1],y));y+=8};
+ const head=()=>{doc.setFontSize(9);line(cols.map(c=>c[0]),true);doc.line(10,y-5,287,y-5)};
+ const sum=k=>view.reduce((a,x)=>a+ +x[k],0);
+ doc.setFontSize(16);doc.text('Portfolio Report - mrcaption49',10,14);
+ doc.setFontSize(10);doc.text(`Generated ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}. Total investment (FDs + savings) ${rs(sum('p')+list.filter(x=>x.type==='sav').reduce((a,x)=>a+ +x.bal,0))}. FDs ${rs(sum('p'))}, FD interest ${rs(sum('int'))}, maturity value ${rs(sum('mat'))}.`,10,22);
+ head();
+ for(const x of view){
+  if(y>190){doc.addPage();y=16;head()}
+  line([doc.splitTextToSize(x.bank,28)[0],doc.splitTextToSize(x.nick||'-',27)[0],rs(x.p),x.r+'%',show(day(x.start)),show(x.end),x.days,(!x.days?100:x.done&&x.done/x.days<.1?Math.max(.1,+(x.done/x.days*100).toFixed(1)):Math.round(x.done/x.days*100))+'%',rs(x.int),rs(x.mat),x.left>0?x.left+' days left':'Matured']);
+ }
+ if(y>190){doc.addPage();y=16;head()}
+ doc.line(10,y-5,287,y-5);
+ line(['Total',view.length+' FDs',rs(sum('p')),'','','','','',rs(sum('int')),rs(sum('mat')),''],true);
+ const sv=list.filter(x=>x.type==='sav');
+ if(sv.length){
+  y+=6;const row=(c,b)=>{if(y>190){doc.addPage();y=16}doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(9);[10,70,140,200].forEach((px,i)=>doc.text(String(c[i]),px,y));y+=8};
+  row(['Savings account','Nickname','Balance','Rate'],true);
+  for(const x of sv)row([x.bank,x.nick||'-',rs(x.bal),(x.r||0)+'%']);
+  const t=sv.reduce((a,x)=>a+ +x.bal,0);row(['Savings total','',rs(t),''],true);row(['Total investment','',rs(t+sum('p')),''],true);
+ }
+ if(y>195){doc.addPage();y=16}
+ doc.setFontSize(8);doc.text('Maturity values are estimates before TDS and tax.',10,y+4);
+ return doc;
+}
+$('pdf').onclick=async()=>{
+ if(!window.jspdf){$('st').textContent='PDF tool did not load. Reopen the page.';return}
+ try{const doc=makePdf();
+  if(saver)await saver.save({filename:'portfolio-report.pdf',data:doc.output('blob')});else doc.save('portfolio-report.pdf');
+ }catch(e){$('st').textContent='PDF was not downloaded.'}
+};
+(async()=>{
+ if(window.claude){saver=await claude.use('downloads');$('pdf').hidden=!saver}else $('pdf').hidden=false;
+})();
+let popEl=null;
+function pop(text){popEl?.remove();const el=popEl=document.createElement('div');el.className='pop';el.setAttribute('role','status');el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),2800)}
+let sedit=null,sarm=null;const sf=$('sf');
+function savings(sv,fd){
+ const t=sv.reduce((a,x)=>a+ +x.bal,0),all=t+fd;
+ count('pt',all);count('tabfd',fd);count('tabsv',t);
+ $('psplit').textContent=all?`FDs ${inr(fd)} (${Math.round(fd/all*100)}%), savings ${inr(t)} (${Math.round(t/all*100)}%)`:'';
+ const yi=sv.reduce((a,x)=>a+x.bal*(x.r||0)/100,0);
+ count('stot',t);$('scnt').textContent=sv.length;count('sint',yi);$('srate').textContent=(t?(yi/t*100).toFixed(2):0)+'%';
+ $('savs').innerHTML=sv.map((x,i)=>{const pc=t?Math.round(x.bal/t*100):0,yr=x.bal*(x.r||0)/100,fresh=!seen.has(x.id);seen.add(x.id);
+ return `<article class="${fresh?'in':''}" style="--c:${colour(x.bank)};animation-delay:${i*70}ms"><div class="top"><div class="who">${badge(x.bank)}<div><h2>${esc(x.bank)}</h2><div class="mute">${esc(x.nick||'Savings account')}</div></div></div><svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${pc}% of total savings"><circle cx="34" cy="34" r="29"/><circle class="v" cx="34" cy="34" r="29" pathLength="100" style="stroke-dashoffset:${100-pc}"/><text x="34" y="39">${pc}%</text></svg></div>
+ <div class="big">${inr(x.bal)}</div><div class="mute">current balance</div><span class="tag">${pc}% of your savings</span>
+ <dl><div><dt>Interest rate</dt><dd>${+x.r||0}% a year</dd></div><div><dt>Yearly interest (approx.)</dt><dd>${inr(yr)}</dd></div><div><dt>Monthly interest (approx.)</dt><dd>${inr(yr/12)}</dd></div><div><dt>Balance after a year</dt><dd>${inr(+x.bal+yr)}</dd></div></dl>
+ <div class="acts"><button data-e="${esc(x.id)}">Edit</button><button data-x="${esc(x.id)}">${sarm===x.id?'Tap again to delete':'Delete'}</button></div></article>`}).join('');
+}
+function sopen(x){sedit=x?x.id:null;sf.reset();if(x)for(const k of['bank','nick','bal','r'])sf.elements[k].value=x[k];sf.hidden=false;sf.elements.bank.focus()}
+$('sadd').onclick=()=>{if(ready)sopen()};
+$('scancel').onclick=()=>sf.hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sf.hidden=true});
+sf.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(sf));v.bal=+v.bal;v.r=+v.r;v.type='sav';
+ if(await save(sedit||'sav'+Date.now(),v)){sf.hidden=true;pop('✅ '+v.bank+' account saved: '+inr(v.bal))}};
+$('savs').onclick=async e=>{const{e:ed,x}=e.target.dataset;
+ if(ed)sopen(list.find(i=>i.id===ed));
+ if(x){if(sarm===x){sarm=null;e.target.closest('article').classList.add('gone');await new Promise(r=>setTimeout(r,250));if(await save(x))pop('🗑️ Account deleted');else render()}else{sarm=x;render()}}};
+function tab(sav){$('tabs').classList.toggle('sv',sav);$('tfd').hidden=sav;$('add').hidden=sav;$('tsav').hidden=!sav;$('b-fd').setAttribute('aria-selected',!sav);$('b-sav').setAttribute('aria-selected',sav)}
+$('b-fd').onclick=()=>tab(false);$('b-sav').onclick=()=>tab(true);
+$('savs').onpointermove=$('cards').onpointermove;$('savs').onpointerout=$('cards').onpointerout;
+function run(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const to=+el.textContent.replace(/\D/g,''),t0=performance.now();const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1500));el.textContent=inr(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+for(const id of['cards','savs'])new MutationObserver(()=>$(id).querySelectorAll('article.in .big').forEach(el=>{if(!el.dataset.run){el.dataset.run=1;run(el)}})).observe($(id),{childList:true});
+function start(msg){ready=true;$('st').textContent=msg;render()}
+(async()=>{
+ try{
+  const db=window.claude&&await claude.use('db'),user=db&&await claude.use('user');
+  if(user){
+   col=db.collection('data/users/'+await user.id());
+   col.onSnapshot(s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));start('Saved to your account')},()=>{$('st').textContent='Could not load your deposits. Reopen the page.'});
+   return;
+  }
+ }catch(e){col=null}
+ try{list=JSON.parse(localStorage.getItem('fds'))||[]}catch(e){}
+ start('Saved in this browser only');
+})();
+</script></body></html>
