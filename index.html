@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portfolio Tracker - mrcaption49</title>
+<title>FD Tracker</title>
 <meta name="claude:search" content="A portfolio tracker for fixed deposits and savings accounts. You add deposits and balances from different banks and see total investment, maturity value, interest and days left. Separate tabs show bank-coloured cards.">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -193,6 +193,9 @@ h1{font-size:1.1rem}
 }
 .hero::before{content:'';aspect-ratio:1.2;width:clamp(92px,18vw,160px);border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20156%20130%27%3E%3Cellipse%20cx%3D%2730%27%20cy%3D%27118%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%2730%27%20cy%3D%27107%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%2778%27%20cy%3D%27118%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%2778%27%20cy%3D%27107%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%2778%27%20cy%3D%2796%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%2778%27%20cy%3D%2785%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%27118%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%27107%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%2796%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%2785%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%2774%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Cellipse%20cx%3D%27126%27%20cy%3D%2763%27%20rx%3D%2722%27%20ry%3D%279%27%20fill%3D%27%23f5c542%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%272%27/%3E%3Ccircle%20cx%3D%2736%27%20cy%3D%2762%27%20r%3D%2726%27%20fill%3D%27%23ffd85a%27%20stroke%3D%27%23a87008%27%20stroke-width%3D%274%27/%3E%3Ctext%20x%3D%2736%27%20y%3D%2774%27%20font-family%3D%27sans-serif%27%20font-size%3D%2734%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%237a5200%27%3E%E2%82%B9%3C/text%3E%3C/svg%3E") center/contain no-repeat}
 .hero::before{content:'💰';top:56px;right:20px;width:auto;aspect-ratio:auto;background:none;box-shadow:none;font-size:clamp(44px,11vw,84px)}
+article.gone{pointer-events:none;animation:bye .75s cubic-bezier(.5,-.3,.7,1) forwards!important}
+@keyframes bye{0%{opacity:1}25%{transform:scale(1.05) rotate(-2deg);box-shadow:0 0 0 4px #dc2626}100%{opacity:0;transform:translateY(120px) scale(.2) rotate(14deg);filter:grayscale(1) blur(3px)}}
+@media(prefers-reduced-motion:reduce){article.gone{animation:none!important;opacity:0}}
 </style></head><body><div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div><main>
 <div class="nav"><div><h1>Portfolio Tracker - mrcaption49</h1><span class="mute" id="st" role="status">Loading…</span></div>
 <button id="pdf" hidden>Download PDF</button><button class="pri" id="add">+ Add FD</button><span class="bigcoin" aria-hidden="true">₹</span></div>
@@ -334,7 +337,7 @@ $('cards').onpointermove=e=>{const a=e.target.closest('article');if(!a||e.pointe
 $('cards').onpointerout=e=>{const a=e.target.closest('article');if(a&&!a.contains(e.relatedTarget))a.style.transform=''};
 $('cards').onclick=e=>{const{e:ed,x}=e.target.dataset;
  if(ed)open(list.find(i=>i.id===ed));
- if(x){if(armed===x){armed=null;e.target.closest('article').classList.add('gone');setTimeout(async()=>{if(await save(x))pop('🗑️ FD deleted');else render()},250)}else{armed=x;render()}}
+ if(x){if(armed===x){armed=null;e.target.closest('article').classList.add('gone');setTimeout(async()=>{if(await save(x))pop('🗑️ FD deleted');else render()},750)}else{armed=x;render()}}
 };
 function makePdf(){
  const doc=new jspdf.jsPDF({orientation:'landscape'}),rs=v=>'Rs. '+Math.round(v).toLocaleString('en-IN');
@@ -396,7 +399,7 @@ sf.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData
  if(await save(sedit||'sav'+Date.now(),v)){sf.hidden=true;pop('✅ '+v.bank+' account saved: '+inr(v.bal))}};
 $('savs').onclick=async e=>{const{e:ed,x}=e.target.dataset;
  if(ed)sopen(list.find(i=>i.id===ed));
- if(x){if(sarm===x){sarm=null;e.target.closest('article').classList.add('gone');await new Promise(r=>setTimeout(r,250));if(await save(x))pop('🗑️ Account deleted');else render()}else{sarm=x;render()}}};
+ if(x){if(sarm===x){sarm=null;e.target.closest('article').classList.add('gone');await new Promise(r=>setTimeout(r,750));if(await save(x))pop('🗑️ Account deleted');else render()}else{sarm=x;render()}}};
 function tab(sav){$('tabs').classList.toggle('sv',sav);$('tfd').hidden=sav;$('add').hidden=sav;$('tsav').hidden=!sav;$('b-fd').setAttribute('aria-selected',!sav);$('b-sav').setAttribute('aria-selected',sav)}
 $('b-fd').onclick=()=>tab(false);$('b-sav').onclick=()=>tab(true);
 $('savs').onpointermove=$('cards').onpointermove;$('savs').onpointerout=$('cards').onpointerout;
