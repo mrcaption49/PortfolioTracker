@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FD Tracker</title>
+<title>Portfolio Tracker - mrcaption49</title>
 <meta name="claude:search" content="A portfolio tracker for fixed deposits and savings accounts. You add deposits and balances from different banks and see total investment, maturity value, interest and days left. Separate tabs show bank-coloured cards.">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -219,7 +219,7 @@ h1{font-size:1.1rem}
 <label class="third">Years<input name="y" type="number" min="0" max="30" value="1"></label>
 <label class="third">Months<input name="m" type="number" min="0" max="120" value="0"></label>
 <label class="third">Days<input name="d" type="number" min="0" max="3650" value="0"></label>
-<label>Interest<select name="n"><option value="4">Compounded quarterly</option><option value="12">Compounded monthly</option><option value="2">Compounded half-yearly</option><option value="1">Compounded yearly</option><option value="0">Paid out / simple</option></select></label>
+<label>Interest<select name="n"><option value="4">Reinvested, compounded quarterly (usual)</option><option value="12">Reinvested, compounded monthly</option><option value="2">Reinvested, compounded half-yearly</option><option value="1">Reinvested, compounded yearly</option><option value="-12">Paid out to you monthly</option><option value="-4">Paid out to you quarterly</option><option value="0">Simple interest, paid at maturity</option></select></label>
 <label>Bank logo (optional)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <button class="pri">Save FD</button><button type="button" id="cancel">Cancel</button>
 </form>
@@ -274,9 +274,15 @@ function calc(x){
  const last=new Date(Date.UTC(yr,mo+1,0)).getUTCDate();
  const end=Date.UTC(yr,mo,Math.min(s.getUTCDate(),last))+x.d*864e5;
  const days=Math.round((end-s)/864e5),t=days/365,r=x.r/100,n=+x.n;
- const mat=n?x.p*Math.pow(1+r/n,n*t):x.p*(1+r*t);
+ let mat,pay=0;
+ if(n>0){
+  const at=k=>{const m=s.getUTCMonth()+k*12/n;return Date.UTC(yr,m,Math.min(s.getUTCDate(),new Date(Date.UTC(yr,m+1,0)).getUTCDate()))};
+  let k=0;while(at(k+1)<=end)k++;
+  mat=x.p*Math.pow(1+r/n,k)*(1+r*(end-at(k))/864e5/365);
+ }else if(n===-12){pay=x.p*(Math.cbrt(1+r/4)-1);mat=+x.p+pay*12*t}
+ else{if(n===-4)pay=x.p*r/4;mat=x.p*(1+r*t)}
  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
- return{...x,end,days,mat,left:Math.round((end-today)/864e5),done:Math.min(days,Math.max(0,Math.round((today-s)/864e5)))};
+ return{...x,pay,end,days,mat,left:Math.round((end-today)/864e5),done:Math.min(days,Math.max(0,Math.round((today-s)/864e5)))};
 }
 function render(){
  const sv=list.filter(x=>x.type==='sav');const all=list.filter(x=>x.type!=='sav').map(calc).map(x=>({...x,int:x.mat-x.p}));chips();
@@ -291,7 +297,7 @@ function render(){
 return `<article class="${x.left<=0?'done':x.left<=30?'soon':''}${fresh?' in':''}" data-id="${x.id}" style="--c:${colour(x.bank)};animation-delay:${i*70}ms">
 <div class="top"><div class="who">${badge(x.bank)}<div><h2>${esc(x.bank)}</h2><div class="mute">${esc(x.nick||'Fixed deposit')}</div></div></div>
 <svg class="ring" viewBox="0 0 68 68" role="img" aria-label="${pc}% of tenure completed"><circle cx="34" cy="34" r="29"/><circle class="v" cx="34" cy="34" r="29" pathLength="100" style="stroke-dashoffset:${100-pc}"/><text x="34" y="39">${pc}%</text></svg></div>
-<div class="big">${inr(x.mat)}</div><div class="mute">at maturity on ${show(x.end)}</div>
+<div class="big">${inr(x.mat)}</div><div class="mute">${x.pay?`principal + payouts of about ${inr(x.pay)} ${+x.n===-12?'monthly':'quarterly'}, until ${show(x.end)}`:`at maturity on ${show(x.end)}`}</div>
 <span class="tag">${x.left>0?x.left+' days left':x.left===0?'Matures today':'Matured'}</span>
 <dl><div><dt>Principal</dt><dd>${inr(x.p)}</dd></div><div><dt>Interest earned</dt><dd>${inr(x.mat-x.p)}</dd></div>
 <div><dt>Interest rate</dt><dd>${+x.r}% a year</dd></div><div><dt>Duration</dt><dd>${x.days} days</dd></div>
